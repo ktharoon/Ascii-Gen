@@ -1,0 +1,42 @@
+# Environment variables and secrets
+backend/.env
+.env
+
+# Virtual environments
+venv/
+backend/venv/
+.env/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Log files
+*.log
+backend/*.log
+frontend/*.log
+
+# Test images and generated files
+backend/*.png
+backend/test_*.png
+
+# Test output files
+backend/response.json
+backend/app_output.txt
+
+# IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/

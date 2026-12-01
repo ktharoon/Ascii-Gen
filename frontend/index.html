@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASCII AI Generator</title>
+    <link rel="stylesheet" href="style.css">
+    <script>
+        // Set theme early to prevent flash of incorrect theme
+        (function() {
+            // Check for saved theme preference
+            var savedThemeDark = localStorage.getItem('ascii-theme-dark');
+
+            if (savedThemeDark !== null) {
+                // User has explicitly set a preference
+                if (savedThemeDark === 'true') {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                } else {
+                    document.documentElement.removeAttribute('data-theme');
+                }
+            } else {
+                // No saved preference, check system preference
+                if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                }
+                // If no system preference for dark, leave attribute off (light mode default)
+            }
+        })();
+    </script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div class="logo">ASCII AI Generator</div>
+            <div class="top-bar-actions">
+                <button class="icon-button" id="reset-btn" title="Reset">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 7v6h6"></path>
+                        <path d="M21 7v-6a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2v3"></path>
+                    </svg>
+                </button>
+                <button class="icon-button" id="invert-btn" title="Invert">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 12l8 8 8-8"></path>
+                        <path d="M12 2v20"></path>
+                    </svg>
+                </button>
+                <button class="icon-button" id="theme-toggle" title="Toggle Dark/Light Mode">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Left Preview Panel -->
+            <section class="preview-panel">
+                <div class="panel-header">
+                    <h3 class="panel-title">PREVIEW</h3>
+                </div>
+                <div class="preview-content">
+                    <div class="preview-checkerboard">
+                        <div class="ascii-output" id="ascii-output">
+                            <!-- ASCII art will be displayed here -->
+                        </div>
+                        <div class="image-preview" id="image-preview">
+                            <!-- Image preview will be displayed here -->
+                        </div>
+                    </div>
+                    <div class="preview-controls">
+                        <div class="control-group top-right">
+                            <button class="icon-button" id="copy-btn" title="Copy text">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                </svg>
+                            </button>
+                            <button class="icon-button" id="download-txt-btn" title="Download ASCII">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 15V3l-8 9h16l-8-9z"></path>
+                                    <path d="M12 15V3l-8 9h16l-8-9zM5 18h14"></path>
+                                </svg>
+                            </button>
+                            <button class="icon-button" id="download-img-btn" title="Download Image">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v2h2V4h6V2zm4 10H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2z"></svg>
+                            </button>
+                            <button class="icon-button" id="fit-btn" title="Fit/Expand">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 3l18 18"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="control-group bottom">
+                            <button class="icon-button small" id="zoom-out" title="Zoom out">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="8" y1="12" x2="16" y2="12"></line>
+                                </svg>
+                            </button>
+                            <span class="zoom-label" id="zoom-label">100%</span>
+                            <button class="icon-button small" id="zoom-in" title="Zoom in">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="12" y1="8" x2="12" y2="16"></line>
+                                    <line x1="8" y1="12" x2="16" y2="12"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Menu Panel -->
+            <aside class="menu-panel">
+                <!-- Prompt and Generate Card -->
+                <section class="menu-card">
+                    <div class="card-header">
+                        <span class="drag-grip">⋯⋯⋯</span>
+                        <h3 class="card-title">PROMPT & GENERATE</h3>
+                        <button class="icon-button reset-icon" title="Reset section">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 7v6h6"></path>
+                                <path d="M21 7v-6a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2v3"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <!-- Prompt Input -->
+                        <div class="prompt-input-container">
+                            <label for="prompt-input" class="prompt-label">Image Prompt</label>
+                            <textarea id="prompt-input" placeholder="Enter your image prompt here...">a beautiful landscape</textarea>
+                            <div id="prompt-warning" class="warning-message" style="display: none; margin-top: 12px; padding: 12px; background-color: var(--accent-red); color: white; border-radius: 8px; font-size: 0.9rem; font-weight: 500; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.1);"></div>
+                        </div>
+
+                        <!-- Generate Button -->
+                        <div class="generate-button-container">
+                            <button id="generate-btn" class="btn-generate">Generate ASCII Art</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Character Ramp Card -->
+                <section class="menu-card">
+                    <div class="card-header">
+                        <span class="drag-grip">⋯⋯⋯</span>
+                        <h3 class="card-title">CHARACTER RAMP</h3>
+                        <button class="icon-button reset-icon" title="Reset section">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 7v6h6"></path>
+                                <path d="M21 7v-6a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2v3"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="tabbed-control">
+                            <button class="tab active" data-ramp="standard">Standard</button>
+                            <button class="tab" data-ramp="blocks">Blocks</button>
+                            <button class="tab" data-ramp="dense">Dense</button>
+                            <button class="tab" data-ramp="minimal">Minimal</button>
+                        </div>
+                        <div class="ramp-input-container">
+                            <input type="text" id="character-ramp" value="@%#*+=-:. " readonly>
+                            <button class="icon-button small" id="random-ramp" title="Generate random">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 2v2"></path>
+                                    <path d="M12 20v2"></path>
+                                    <path d="M4.93 4.93l1.41 1.41"></path>
+                                    <path d="M17.66 17.66l1.41 1.41"></path>
+                                    <path d="M2 12h2"></path>
+                                    <path d="M20 12h2"></path>
+                                    <path d="M4.93 19.07l1.41-1.41"></path>
+                                    <path d="M17.66 6.34l1.41-1.41"></path>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="slider-container">
+                            <label for="density-bias">Density bias</label>
+                            <input type="range" id="density-bias" min="0.2" max="3.0" step="0.01" value="1.0">
+                            <span class="slider-value" id="density-value">1.00</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Sampling Card -->
+                <section class="menu-card">
+                    <div class="card-header">
+                        <span class="drag-grip">⋯⋯⋯</span>
+                        <h3 class="card-title">SAMPLING</h3>
+                        <button class="icon-button reset-icon" title="Reset section">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 7v6h6"></path>
+                                <path d="M21 7v-6a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2v3"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="slider-container">
+                            <label for="width-slider">Width</label>
+                            <input type="range" id="width-slider" min="10" max="300" value="120">
+                            <span class="slider-value" id="width-value">120</span>
+                        </div>
+                        <div class="slider-container">
+                            <label for="height-scale">Height scale</label>
+                            <input type="range" id="height-scale" min="0.3" max="2.0" step="0.01" value="1.0">
+                            <span class="slider-value" id="height-value">1.00</span>
+                        </div>
+                        <div class="slider-container">
+                            <label for="pixelate">Pixelate</label>
+                            <input type="range" id="pixelate" min="0" max="20" value="0">
+                            <span class="slider-value" id="pixelate-value">0</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Tone Card -->
+                <section class="menu-card">
+                    <div class="card-header">
+                        <span class="drag-grip">⋯⋯⋯</span>
+                        <h3 class="card-title">TONE</h3>
+                        <button class="icon-button reset-icon" title="Reset section">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 7v6h6"></path>
+                                <path d="M21 7v-6a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2v3"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="slider-container">
+                            <label for="brightness">Brightness</label>
+                            <input type="range" id="brightness" min="-100" max="100" value="0">
+                            <span class="slider-value" id="brightness-value">0</span>
+                        </div>
+                        <div class="slider-container">
+                            <label for="contrast">Contrast</label>
+                            <input type="range" id="contrast" min="0" max="200" value="100">
+                            <span class="slider-value" id="contrast-value">100</span>
+                        </div>
+                        <div class="slider-container">
+                            <label for="gamma">Gamma/Exposure</label>
+                            <input type="range" id="gamma" min="0.1" max="3.0" step="0.01" value="1.0">
+                            <span class="slider-value" id="gamma-value">1.00</span>
+                        </div>
+                        <div class="slider-container">
+                            <label for="sharpness">Sharpness</label>
+                            <input type="range" id="sharpness" min="0" max="10" value="0">
+                            <span class="slider-value" id="sharpness-value">0</span>
+                        </div>
+                        <div class="color-section">
+                            <h4 class="color-title">Color</h4>
+                            <div class="mode-toggle">
+                                <button class="mode-btn active" data-mode="original">Original color</button>
+                                <button class="mode-btn" data-mode="monochrome">Monochrome</button>
+                                <button class="mode-btn" data-mode="tint">Custom tint</button>
+                            </div>
+                            <div class="background-toggle">
+                                <label class="toggle-label">Background</label>
+                                <input type="checkbox" id="background-toggle">
+                                <span class="toggle-slider"></span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Preset Configurations Card -->
+                <section class="menu-card">
+                    <div class="card-header">
+                        <span class="drag-grip">⋯⋯⋯</span>
+                        <h3 class="card-title">PRESETS</h3>
+                        <button class="icon-button reset-icon" title="Reset section">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 7v6h6"></path>
+                                <path d="M21 7v-6a2 2 0 0 0-2-2h-1a2 2 0 0 0-2 2v3"></path>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="preset-buttons">
+                            <button class="preset-btn" data-preset="default">Default</button>
+                            <button class="preset-btn" data-preset="bold">Bold Blocks</button>
+                            <button class="preset-btn" data-preset="detailed">Detailed</button>
+                            <button class="preset-btn" data-preset="minimal">Minimal</button>
+                            <button class="preset-btn" data-preset="artistic">Artistic</button>
+                        </div>
+                    </div>
+                </section>
+            </aside>
+        </main>
+
+        <!-- Footer Bar -->
+        <footer class="footer-bar">
+            <div class="footer-left">
+                Crafted by Tharoon
+            </div>
+            <div class="footer-center">
+                Everything runs in your browser. No images, no data, nothing stored or sent.
+            </div>
+            <div class="footer-right">
+                <span class="version">v1.0</span>
+                <a href="#" class="social-link">•</a>
+            </div>
+        </footer>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
