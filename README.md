@@ -137,6 +137,20 @@ The application is configured to use Replicate API by default for Stable Diffusi
    - Experiment with different character sets
    - Adjust the detail level for more or less detail
 
+## Security Features
+
+- **Security Headers**: CSP, HSTS, X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy
+- **Rate Limiting**: Configurable limits (default: 100 requests/hour, 10 generate requests/minute)
+- **Input Validation**: Prompt sanitization with pattern detection and length limits
+- **CORS Protection**: Restricted origins (configurable via environment variable)
+- **Proper Logging**: Structured logging with rotation, no sensitive data leakage
+- **Request Size Limits**: JSON payload limited to 1MB, total request to 16MB
+- **XSS Protection**: HTML sanitization for colored ASCII output
+- **Configuration Security**: Environment-based config with production validation warnings
+- **Content Security Policy**: Both HTTP header and meta tag CSP
+
+See [SECURITY.md](SECURITY.md) for detailed security policy and deployment checklist.
+
 ## Future Enhancements
 
 - Support for additional AI image generation services (DALL-E 3, Midjourney, etc.)
@@ -146,6 +160,8 @@ The application is configured to use Replicate API by default for Stable Diffusi
 - Animated ASCII art generation
 - API key management UI
 - Preset configurations for common styles
+- Redis-backed rate limiting for distributed deployments
+- Integration with content moderation services
 
 ---
 

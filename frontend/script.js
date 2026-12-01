@@ -62,6 +62,57 @@ document.addEventListener('DOMContentLoaded', () => {
     let isDarkMode = false;
     let previewContent = null;
 
+    // HTML Sanitizer for ASCII output - only allows safe span tags with color styles
+    function sanitizeAsciiHtml(html) {
+        // Create a temporary element to parse HTML
+        const temp = document.createElement('div');
+        temp.innerHTML = html;
+
+        // Only allow span elements with color style
+        const allowedTags = ['SPAN', 'BR'];
+        const allowedStyles = ['color'];
+
+        function sanitizeElement(element) {
+            // Check if tag is allowed
+            if (!allowedTags.includes(element.tagName)) {
+                // Replace with text content
+                const text = document.createTextNode(element.textContent || '');
+                element.replaceWith(text);
+                return;
+            }
+
+            // Sanitize styles - only allow color
+            if (element.style && element.style.cssText) {
+                const styles = element.style.cssText.split(';').map(s => s.trim()).filter(s => s);
+                const safeStyles = styles.filter(style => {
+                    const property = style.split(':')[0].trim().toLowerCase();
+                    return allowedStyles.includes(property);
+                });
+                element.style.cssText = safeStyles.join('; ');
+            }
+
+            // Remove all attributes except style
+            const attrs = Array.from(element.attributes);
+            attrs.forEach(attr => {
+                if (attr.name !== 'style') {
+                    element.removeAttribute(attr.name);
+                }
+            });
+
+            // Recursively sanitize children
+            Array.from(element.childNodes).forEach(child => {
+                if (child.nodeType === Node.ELEMENT_NODE) {
+                    sanitizeElement(child);
+                }
+            });
+        }
+
+        // Sanitize all elements
+        Array.from(temp.querySelectorAll('*')).forEach(sanitizeElement);
+
+        return temp.innerHTML;
+    }
+
     // Initialize UI
     initializeUI();
 
@@ -539,7 +590,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Update ASCII output
                 // Check if the ASCII art contains HTML (for colored output)
                 if (currentAscii.includes('<span')) {
-                    asciiOutput.innerHTML = currentAscii;
+                    // Sanitize HTML to prevent XSS - only allow span tags with color styles
+                    asciiOutput.innerHTML = sanitizeAsciiHtml(currentAscii);
                 } else {
                     asciiOutput.textContent = currentAscii;
                 }

@@ -1,11 +1,41 @@
 import os
 import base64
+import re
 from PIL import Image
 from io import BytesIO
 
+# Patterns for potentially dangerous content
+# These are basic patterns - in production, consider using a proper content moderation service
+SUSPICIOUS_PATTERNS = [
+    # Script injection attempts
+    r'<script[^>]*>.*?</script>',
+    r'javascript:',
+    r'on\w+\s*=',
+    # SQL injection attempts
+    r'(\bunion\b.*\bselect\b)|(\bselect\b.*\bunion\b)',
+    r'\bdrop\s+table\b',
+    r'\binsert\s+into\b',
+    r'\bdelete\s+from\b',
+    # Path traversal
+    r'\.\./',
+    r'\.\.\\',
+    # Command injection
+    r'[;&|`$()]',
+]
+
+# Compile patterns for efficiency
+COMPILED_PATTERNS = [re.compile(pattern, re.IGNORECASE) for pattern in SUSPICIOUS_PATTERNS]
+
+
 def validate_prompt(prompt):
     """
-    Validate user prompt for basic safety and usability
+    Validate user prompt for safety and usability.
+
+    Args:
+        prompt: User input prompt string
+
+    Returns:
+        Tuple of (is_valid: bool, message: str)
     """
     if not prompt or not prompt.strip():
         return False, "Prompt cannot be empty"
@@ -19,15 +49,19 @@ def validate_prompt(prompt):
     if len(prompt) < 3:
         return False, "Prompt is too short (minimum 3 characters)"
 
-    # Basic inappropriate content filtering (can be expanded)
-    forbidden_words = [
-        # Add basic filtering if needed for your use case
-        # This is intentionally left minimal - consider using a proper content moderation service
-    ]
+    # Check for suspicious patterns
+    for pattern in COMPILED_PATTERNS:
+        if pattern.search(prompt):
+            return False, "Prompt contains potentially unsafe content"
 
-    for word in forbidden_words:
-        if word.lower() in prompt.lower():
-            return False, "Prompt contains inappropriate content"
+    # Check for excessive special characters (potential injection)
+    special_char_ratio = len(re.findall(r'[^a-zA-Z0-9\s.,!?\-\'\"]', prompt)) / len(prompt)
+    if special_char_ratio > 0.3:
+        return False, "Prompt contains too many special characters"
+
+    # Check for repeated characters (potential DoS)
+    if re.search(r'(.)\1{10,}', prompt):
+        return False, "Prompt contains excessive repeated characters"
 
     return True, "Valid prompt"
 
